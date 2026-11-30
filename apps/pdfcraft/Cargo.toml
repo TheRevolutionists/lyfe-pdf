@@ -78,3 +78,8 @@ winresource = "0.1"
 
 [target.'cfg(windows)'.dependencies]
 craft-update = { workspace = true }
+
+# The program is lyfe-pdf.exe (Lyfe Studio name); the package keeps its name.
+[[bin]]
+name = "lyfe-pdf"
+path = "src/main.rs"
