@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ff6a8b"/><stop offset="1" stop-color="#c2185b"/></linearGradient></defs>
+  <rect x="100" y="100" width="824" height="824" rx="190" fill="url(#g)"/>
+  <text x="512" y="512" dy="0.36em" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif"
+        font-weight="800" font-size="520" fill="#fff">P</text>
+</svg>

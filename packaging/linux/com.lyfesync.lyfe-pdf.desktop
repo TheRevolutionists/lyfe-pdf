@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Lyfe PDF
+GenericName=PDF Editor
+Comment=Read, organize, combine, split and secure PDFs
+Exec=pdfcraft %U
+TryExec=pdfcraft
+Icon=com.lyfesync.lyfe-pdf
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.lyfesync.lyfe-pdf
+Categories=Office;Viewer;
+Keywords=pdf;viewer;editor;annotate;sign;forms;merge;split;
+MimeType=application/pdf;
