@@ -38,6 +38,7 @@ use std::rc::Rc;
 
 use pdfcraft_ui_egui::PdfCraftApp;
 
+mod sibling_apps;
 #[cfg(target_os = "macos")]
 mod apple_events;
 #[cfg(test)]
@@ -299,6 +300,15 @@ fn main() -> eframe::Result {
         return print_and_exit(USAGE);
     }
     startup.files = rejoin_split_paths(startup.files, |p| std::path::Path::new(p).is_file());
+    // Opened from Explorer with a Word, spreadsheet or presentation file: open it in Lyfe Write,
+    // Lyfe Sheets or Lyfe Slides when installed, instead of converting it through LibreOffice.
+    // (Combine keeps converting: there the files are meant to become one PDF.)
+    if startup.may_hand_off() && !startup.combine {
+        startup.files = sibling_apps::hand_off(std::mem::take(&mut startup.files));
+        if startup.files.is_empty() {
+            return Ok(());
+        }
+    }
     let may_hand_off = startup.may_hand_off();
     let startup::Arguments { files, options, control_port, control_token, control_token_file, create_images, combine, two_paged, .. } = startup;
     // A bad control configuration stops the launch before any window opens.
