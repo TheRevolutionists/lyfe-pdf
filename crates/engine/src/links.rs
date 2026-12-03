@@ -4,13 +4,13 @@
 use icu_properties::props::Script;
 use std::path::{Path, PathBuf};
 
-/// The app's name in Lyfe Studio URLs (`getartcraft.com/apps/{APP}`, `github.com/storytold/{APP}`).
+/// The app's name in Lyfe Studio URLs (`lyfesynch.com{APP}`, `github.com/storytold/{APP}`).
 pub const APP: &str = "pdfcraft";
 
 pub const DISCORD: &str = "https://lyfesynch.com";
 pub const WEBSITE: &str = "https://lyfesynch.com";
 pub const APP_PAGE: &str = "https://lyfesynch.com";
-pub const GITHUB: &str = "https://github.com/storytold/pdfcraft";
+pub const GITHUB: &str = "https://github.com/TheRevolutionists/lyfe-pdf";
 
 /// A link and the registry command that opens it.
 #[derive(Clone, Copy, Debug)]

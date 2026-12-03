@@ -40,7 +40,7 @@
 </p>
 
 <p align="center">
-  <a href="https://lyfesynch.com"><b>Lyfe PDF on getartcraft.com</b></a> ·
+  <a href="https://lyfesynch.com"><b>Lyfe PDF on lyfesynch.com</b></a> ·
   <a href="https://lyfesynch.com">Lyfe Studio</a> ·
   <a href="https://lyfesynch.com">All Crafting Apps</a>
 </p>
@@ -81,7 +81,8 @@
 Lyfe PDF is part of [Lyfe Studio](https://lyfesynch.com). Come say hello, get help and follow development:
 
 - **Discord: [lyfesynch.com](https://lyfesynch.com)**. This is the fastest way to get help and share feedback. The app has a Discord button in its title bar.
-- **Web page:** [getartcraft.com/apps/pdfcraft](https://lyfesynch.com)
+- [Collect a Windows startup log](docs/windows-renderer-startup.md#if-the-window-freezes-at-startup) if the app opens a frozen window.
+- **Web page:** [lyfesynch.com](https://lyfesynch.com)
 - **Source:** [github.com/storytold/pdfcraft](https://github.com/storytold/pdfcraft)
 
 The Lyfe Studio name and logos in `docs/brand/` are trademarks of the ArtCraft Team and are not open source. They may be used only unmodified, and only as part of Lyfe PDF (see `docs/brand/LICENSE-brand.txt`). Forks and modified versions must remove them.
@@ -462,7 +463,7 @@ The summary is in **[ROADMAP.md](ROADMAP.md)**; the full assessment by dimension
 
 ## Downloads
 
-**New to Lyfe PDF?** Download it from the [Lyfe PDF page on getartcraft.com](https://lyfesynch.com). That's the easiest way to install it.
+**New to Lyfe PDF?** Download it from the [Lyfe PDF page on lyfesynch.com](https://lyfesynch.com). That's the easiest way to install it.
 
 **Want a specific build or format?** On GitHub, the [latest release](https://github.com/storytold/pdfcraft/releases/latest) has every build listed below, and [all releases](https://github.com/storytold/pdfcraft/releases) has earlier versions and their notes. `<ver>` in the file names is the version number, and `SHA256SUMS.txt` lists a checksum for every file.
 
@@ -571,7 +572,7 @@ stand on its own.
 
 | | App | What it's for | Code | Learn more |
 |:-:|---|---|---|---|
-| <img src="https://raw.githubusercontent.com/storytold/photocraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.photocraft.png" alt="" width="32" height="32"> | **PhotoCraft** | Image editing: layers, masks, type and real PSD files | [GitHub](https://github.com/storytold/photocraft) | [Website](https://lyfesynch.com) |
+| <img src="https://raw.githubusercontent.com/storytold/photocraft/main/assets/app-icon/hicolor/64x64/apps/com.lyfesync.lyfe-photo.png" alt="" width="32" height="32"> | **Lyfe Photo** | Image editing: layers, masks, type and real PSD files | [GitHub](https://github.com/storytold/photocraft) | [Website](https://lyfesynch.com) |
 | <img src="https://raw.githubusercontent.com/storytold/vectorcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.vectorcraft.png" alt="" width="32" height="32"> | **VectorCraft** | Vector illustration | [GitHub](https://github.com/storytold/vectorcraft) | [Website](https://lyfesynch.com) |
 | <img src="https://raw.githubusercontent.com/storytold/filmcraft/main/assets/app-icon/hicolor/64x64/apps/com.lyfesync.lyfe-film.png" alt="" width="32" height="32"> | **Lyfe Film** | Video editing, color and sound | [GitHub](https://github.com/storytold/filmcraft) | [Website](https://lyfesynch.com) |
 | <img src="https://raw.githubusercontent.com/storytold/lightcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.lightcraft.png" alt="" width="32" height="32"> | **LightCraft** | Photo library and raw development | [GitHub](https://github.com/storytold/lightcraft) | [Website](https://lyfesynch.com) |
@@ -581,9 +582,9 @@ stand on its own.
 | <img src="https://raw.githubusercontent.com/storytold/figcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.figcraft.png" alt="" width="32" height="32"> | **FigCraft** | Interface design and prototyping | [GitHub](https://github.com/storytold/figcraft) | [Website](https://lyfesynch.com) |
 | <img src="https://raw.githubusercontent.com/storytold/wordcraft/main/assets/app-icon/hicolor/64x64/apps/com.lyfesync.lyfe-write.png" alt="" width="32" height="32"> | **Lyfe Write** | Word processing and documents | [GitHub](https://github.com/storytold/wordcraft) | [Website](https://lyfesynch.com) |
 | <img src="https://raw.githubusercontent.com/storytold/soundcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.soundcraft.png" alt="" width="32" height="32"> | **SoundCraft** | Audio recording and editing | [GitHub](https://github.com/storytold/soundcraft) | [Website](https://lyfesynch.com) |
-| <img src="https://raw.githubusercontent.com/storytold/deckcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.deckcraft.png" alt="" width="32" height="32"> | **DeckCraft** | Presentations and slide decks | [GitHub](https://github.com/storytold/deckcraft) | [Website](https://lyfesynch.com) |
+| <img src="https://raw.githubusercontent.com/storytold/deckcraft/main/assets/app-icon/hicolor/64x64/apps/com.lyfesync.lyfe-slides.png" alt="" width="32" height="32"> | **Lyfe Slides** | Presentations and slide decks | [GitHub](https://github.com/storytold/deckcraft) | [Website](https://lyfesynch.com) |
 | <img src="https://raw.githubusercontent.com/storytold/cadcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.cadcraft.png" alt="" width="32" height="32"> | **CADCraft** | Computer-aided design | [GitHub](https://github.com/storytold/cadcraft) | [Website](https://lyfesynch.com) |
-| <img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.gridcraft.png" alt="" width="32" height="32"> | **GridCraft** | Spreadsheets and data | [GitHub](https://github.com/storytold/gridcraft) | [Website](https://lyfesynch.com) |
+| <img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/64x64/apps/com.lyfesync.lyfe-sheets.png" alt="" width="32" height="32"> | **Lyfe Sheets** | Spreadsheets and data | [GitHub](https://github.com/storytold/gridcraft) | [Website](https://lyfesynch.com) |
 | <img src="https://raw.githubusercontent.com/storytold/texturecraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png" alt="" width="32" height="32"> | **TextureCraft** | 3D texture painting | [GitHub](https://github.com/storytold/texturecraft) | [Website](https://lyfesynch.com) |
 | <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Craft Anything** | See how any software works, then build your own | [GitHub](https://github.com/storytold/craft-anything) | [Website](https://lyfesynch.com) |
 | <img src="https://raw.githubusercontent.com/tangency-labs/solidcraft/main/assets/icons/app/linux/exports/hicolor/64x64/apps/io.tangencylabs.solidcraft.png" alt="" width="32" height="32"> | **SolidCraft** | Parametric 3D CAD by Tangency Labs (community app) | [GitHub](https://github.com/tangency-labs/solidcraft) | |
@@ -607,7 +608,7 @@ And [**Lyfe Studio**](https://lyfesynch.com) itself, our AI image and video stud
 
 <p align="center">
   <a href="https://lyfesynch.com"><b>lyfesynch.com</b></a> ·
-  <a href="https://lyfesynch.com">getartcraft.com</a> ·
+  <a href="https://lyfesynch.com">lyfesynch.com</a> ·
   <a href="https://lyfesynch.com">The Crafting Apps</a> ·
   <a href="https://lyfesynch.com">Lyfe PDF</a>
 </p>

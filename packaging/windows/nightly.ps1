@@ -79,7 +79,7 @@ $Source = Get-NightlySourceState $Root
 Assert-NightlySource $Version $env:PDFCRAFT_BUILD_SHA $env:PDFCRAFT_BUILD_DATE $Source.Head $Source.Status
 $oldChannel = $env:PDFCRAFT_BUILD_CHANNEL
 try {
-  # `build.rs` reads PDFCRAFT_VERSION (already required above), not a PhotoCraft-style override.
+  # `build.rs` reads PDFCRAFT_VERSION (already required above), not a Lyfe Photo-style override.
   $env:PDFCRAFT_BUILD_CHANNEL = 'nightly-v1'
   $env:PDFCRAFT_REQUIRE_WINRES = '1'
   $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = '-C target-feature=+crt-static'

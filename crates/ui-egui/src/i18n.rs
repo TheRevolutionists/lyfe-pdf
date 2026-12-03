@@ -485,7 +485,7 @@ fn detect_system_lang() -> Lang {
 }
 
 thread_local! {
-    // Per thread, as in PhotoCraft: independent app and test threads (kittest harnesses run in
+    // Per thread, as in Lyfe Photo: independent app and test threads (kittest harnesses run in
     // parallel) must not change each other's drawing language.
     static CURRENT: Cell<Lang> = const { Cell::new(Lang::EN) };
 }
