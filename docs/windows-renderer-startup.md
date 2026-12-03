@@ -1,5 +1,27 @@
 # Windows renderer startup errors and the OpenGL fallback
 
+## If the window freezes at startup
+
+Keep the frozen window open. In File Explorer, paste `%APPDATA%\Lyfe PDF\data\logs` into the address bar. For a portable copy, open `PdfCraftData\logs` beside `pdfcraft.exe`. The current log is `pdfcraft.log`. Copy it before starting Lyfe PDF again. You can read it while the window is frozen.
+
+From 0.23.1 onward, each `pdfcraft::startup` line records a stage and the elapsed milliseconds. The renderer lines identify the GPU and graphics backend. To extract those lines from the installed app, run this in PowerShell:
+
+```powershell
+Get-Content "$env:APPDATA\Lyfe PDF\data\logs\pdfcraft.log" |
+    Select-String 'pdfcraft::startup|drawing on |renderer:|the GPU renderer'
+```
+
+Include the last launch's matching lines, Lyfe PDF version, Windows version from `winver`, and whether you launched the Home screen or opened a PDF. The first UI pass means the application prepared the frame. It can still stall while the driver presents it. Review the excerpt before sharing it.
+
+For a comparison, close Lyfe PDF, open PowerShell in the folder containing `pdfcraft.exe`, and run:
+
+```powershell
+$env:PDFCRAFT_RENDERER = 'gl'
+.\pdfcraft.exe
+```
+
+Closing this PowerShell window clears the override. Report whether the same operation works with OpenGL.
+
 ## Reproduced failure
 
 On one Windows 11 Pro build 26200 host, the official Lyfe PDF 0.6.0 x86 installation and

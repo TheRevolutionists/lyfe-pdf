@@ -34,7 +34,7 @@ nightly_init() {
 
 # Compile only: macOS runs the version query after signing. The flavor's `build.rs` compiles the
 # channel from `PDFCRAFT_BUILD_CHANNEL` and embeds `PDFCRAFT_VERSION` (it does not read the
-# PhotoCraft-style `PDFCRAFT_OVERRIDE_VERSION`, so both are passed explicitly rather than inherited).
+# Lyfe Photo-style `PDFCRAFT_OVERRIDE_VERSION`, so both are passed explicitly rather than inherited).
 nightly_compile_gui() {
   # Signing material never reaches compilation (the Windows -CheckBuildEnvironment rule).
   nightly_refuse_signing_env
