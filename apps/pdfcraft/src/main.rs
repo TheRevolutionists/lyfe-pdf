@@ -668,6 +668,7 @@ fn app_creator<'a>(
         let apple_events_poll = apple_events.connect(intake.sender(), &cc.egui_ctx);
         startup_stage(startup_time, "initializing application and recovery");
         let mut app = PdfCraftApp::with_intake(&cc.egui_ctx, intake);
+        app.link_windows(&cc.egui_ctx);
         #[cfg(target_os = "linux")]
         if let Some(window) = cc.winit_window() {
             use raw_window_handle::{HasDisplayHandle as _, RawDisplayHandle};

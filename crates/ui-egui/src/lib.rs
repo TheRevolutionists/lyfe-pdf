@@ -105,6 +105,8 @@ mod platform;
 mod script_dialog;
 mod state;
 mod tools;
+#[cfg(not(target_arch = "wasm32"))]
+mod window_link;
 mod workflows;
 
 pub(crate) use app::same_file;
@@ -657,6 +659,9 @@ pub struct PdfCraftApp {
     pub(crate) scan_cleans: Queue<DocId, Result<pdfcraft_engine::scan_clean::ScanCleaned, pdfcraft_engine::EditError>>,
     /// Pages copied or cut in Organize Pages, ready to paste (into any document).
     pub page_clipboard: Option<PageClip>,
+    /// The other Lyfe PDF windows, which tabs and pages can be dragged to (`None`: this window works alone).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) window_link: Option<window_link::WindowLink>,
     /// Copied comments (XFDF), to paste into this or another document (M14).
     pub comment_clipboard: Option<CommentClip>,
     /// Objects copied together in Edit a PDF, to paste into this or another document (#5989).

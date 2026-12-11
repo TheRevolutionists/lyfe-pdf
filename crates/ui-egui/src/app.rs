@@ -466,6 +466,8 @@ impl PdfCraftApp {
             scan_clean_draft: scan_clean_ui::ScanCleanDraft::default(),
             scan_clean_run: None,
             page_clipboard: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            window_link: None,
             comment_clipboard: None,
             object_clipboard: None,
             object_clip_mark: Default::default(),
@@ -824,6 +826,9 @@ impl PdfCraftApp {
         // The picks first: a file the user picked opens ahead of a startup file that arrived with it, which then waits
         // for that open and goes to a background tab.
         self.process_picks(ctx);
+        // Tabs and pages from and to the other windows.
+        #[cfg(not(target_arch = "wasm32"))]
+        self.window_link_frame(ctx);
         // PLAN: assumed PdfCraftApp::open_intake(&mut self, &egui::Context), which opens what the intake holds (pdf-shell-w13).
         self.open_intake(ctx);
         self.present_portfolios(ctx);
