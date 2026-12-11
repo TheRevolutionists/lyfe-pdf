@@ -739,6 +739,8 @@ impl eframe::App for PdfCraftApp {
     /// The runtime's fired commands and this frame's root values, before egui reads the input.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         self.prepare_raw_input(ctx, raw);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.show_drag_from_other_window(ctx, raw);
     }
 
     /// The preferences go to the settings store, which writes them when they changed.
@@ -783,6 +785,8 @@ impl eframe::App for PdfCraftApp {
         }
         let ctx = ui.ctx().clone();
         self.guarded_frame(&ctx, |app| app.ui_unguarded(ui));
+        #[cfg(not(target_arch = "wasm32"))]
+        self.window_link_cursor(&ctx);
         self.end_ui();
         if !self.frame_panicked
             && let Some(start) = self.startup_time.take()

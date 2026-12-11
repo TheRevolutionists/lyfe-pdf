@@ -5,11 +5,16 @@
 //! outside the window go to the Lyfe PDF window under the pointer (the one focused last where
 //! windows overlap) through its inbox; a tab, or pages, dropped anywhere else open in a new
 //! window. Pages are copied: the document they came from keeps them.
+//!
+//! While pages are dragged over another window, the dragging window writes where the pointer is
+//! to that window's hover file. The window under the pointer shows the drag as files hovering at
+//! that spot, so its page thumbnails mark the gap the pages would go in, as they do for a drag
+//! within the window, and the pages go in at that gap when they are let go.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use craft::ui::contract::ListDrag;
 use serde::{Deserialize, Serialize};
@@ -25,6 +30,15 @@ pub(crate) enum Message {
     Open { file: PathBuf, name: String, path: Option<String>, unsaved: bool },
     /// Insert copies of the pages of the PDF at `file`, dragged from the document `name`.
     Pages { file: PathBuf, name: String },
+}
+
+/// Pages dragged from window `from` over this one: the pointer on the screen (physical pixels) and how many pages.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub(crate) struct Hover {
+    from: u32,
+    x: f32,
+    y: f32,
+    pages: usize,
 }
 
 /// Another window as its record says: its id (process id), its inside in physical pixels
@@ -53,7 +67,10 @@ impl Record {
 const STALE: Duration = Duration::from_secs(5);
 /// How often a window says it's still there, and looks in its inbox.
 const BEAT: Duration = Duration::from_millis(1000);
-const POLL: Duration = Duration::from_millis(150);
+/// Short, so the gap marked under a drag from another window keeps up with the pointer.
+const POLL: Duration = Duration::from_millis(40);
+/// How long after a drag from another window leaves this one the gap it marked still says where its pages go.
+const GAP_KEPT: Duration = Duration::from_secs(2);
 
 fn now_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
@@ -82,6 +99,15 @@ pub(crate) struct WindowLink {
     stop: Arc<AtomicBool>,
     focused: bool,
     focused_at: u64,
+    /// A drag of pages from another window, over this one, as the watcher last read it.
+    hover: Arc<Mutex<Option<Hover>>>,
+    /// The window this one last told about its drag, and what it said.
+    hover_sent: Option<(u32, Hover)>,
+    /// Whether this frame's input, and the last frame's, showed another window's drag as hovering files.
+    injected: bool,
+    injected_before: bool,
+    /// The gap the page thumbnails marked under the other window's drag (none: not over them), in which document, and when.
+    gap: Option<(pdfcraft_engine::DocId, Option<usize>, Instant)>,
 }
 
 impl WindowLink {
@@ -98,8 +124,9 @@ impl WindowLink {
         let record = Arc::new(Mutex::new(None::<String>));
         let arrived = Arc::new(AtomicBool::new(false));
         let stop = Arc::new(AtomicBool::new(false));
+        let hover = Arc::new(Mutex::new(None::<Hover>));
         let watcher = {
-            let (dir, record, arrived, stop) = (dir.clone(), record.clone(), arrived.clone(), stop.clone());
+            let (dir, record, arrived, stop, hover) = (dir.clone(), record.clone(), arrived.clone(), stop.clone(), hover.clone());
             move || {
                 let inbox = dir.join(format!("{pid}.inbox"));
                 let mut beat = std::time::Instant::now() - BEAT;
@@ -115,12 +142,30 @@ impl WindowLink {
                     if waiting && !arrived.swap(true, Ordering::AcqRel) {
                         wake();
                     }
+                    let seen = read_hover(&dir, pid);
+                    let moved = hover.lock().map(|mut held| (*held != seen).then(|| *held = seen).is_some()).unwrap_or(false);
+                    if moved {
+                        wake();
+                    }
                     std::thread::sleep(POLL);
                 }
             }
         };
         std::thread::Builder::new().name("window-link".into()).spawn(watcher)?;
-        Ok(Self { dir, pid, record, arrived, stop, focused: false, focused_at: now_ms() })
+        Ok(Self {
+            dir,
+            pid,
+            record,
+            arrived,
+            stop,
+            focused: false,
+            focused_at: now_ms(),
+            hover,
+            hover_sent: None,
+            injected: false,
+            injected_before: false,
+            gap: None,
+        })
     }
 
     /// Notes where this window is and whether it has the focus.
@@ -166,6 +211,35 @@ impl WindowLink {
         Ok(path)
     }
 
+    /// Pages dragged from another window, over this one now.
+    fn hover(&self) -> Option<Hover> {
+        self.hover.lock().map(|h| *h).unwrap_or(None)
+    }
+
+    /// Whether this window is showing another window's drag of pages.
+    pub(crate) fn showing_drag(&self) -> bool {
+        self.injected
+    }
+
+    /// Tells window `target` this window's drag is over it at `hover` (`None`: over no other window, or ended).
+    fn send_hover(&mut self, target: Option<(u32, Hover)>) {
+        if self.hover_sent == target {
+            return;
+        }
+        if let Some((old, _)) = self.hover_sent
+            && target.is_none_or(|(pid, _)| pid != old)
+        {
+            let _ = std::fs::remove_file(self.dir.join(format!("{old}.hover")));
+        }
+        if let Some((pid, hover)) = target
+            && let Ok(text) = serde_json::to_string(&hover)
+            && let Err(e) = write_whole(&self.dir.join(format!("{pid}.hover")), text.as_bytes())
+        {
+            log::debug!("window link: couldn't tell window {pid} about the drag: {e}");
+        }
+        self.hover_sent = target;
+    }
+
     /// Starts a new Lyfe PDF window opening `files`; returns its id.
     pub(crate) fn new_window(&self, files: &[&str]) -> std::io::Result<u32> {
         let exe = std::env::current_exe()?;
@@ -177,6 +251,7 @@ impl WindowLink {
 impl Drop for WindowLink {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Relaxed);
+        self.send_hover(None);
         let _ = std::fs::remove_file(self.dir.join(format!("{}.win", self.pid)));
     }
 }
@@ -190,6 +265,13 @@ fn write_record(dir: &Path, pid: u32, line: Option<&str>) {
     if let Err(e) = result {
         log::debug!("window link: couldn't write {}: {e}", path.display());
     }
+}
+
+/// The drag from another window over window `pid`, while the window it comes from is still there.
+fn read_hover(dir: &Path, pid: u32) -> Option<Hover> {
+    let hover: Hover = serde_json::from_str(&std::fs::read_to_string(dir.join(format!("{pid}.hover"))).ok()?).ok()?;
+    let from = std::fs::metadata(dir.join(format!("{}.win", hover.from))).and_then(|m| m.modified()).ok()?;
+    from.elapsed().is_ok_and(|age| age < STALE).then_some(hover)
 }
 
 fn read_inbox(inbox: &Path) -> Vec<Message> {
@@ -273,7 +355,12 @@ impl PdfCraftApp {
     /// Each frame: note where the window is, take what other windows sent, and send what was
     /// dropped outside this one.
     pub(crate) fn window_link_frame(&mut self, ctx: &egui::Context) {
+        // The gap the page thumbnails marked under another window's drag last frame: where its pages go if let go now.
+        let gap = self.active_ids().and_then(|(i, id)| self.views.get(i).map(|v| (id, if v.organize { v.grid_file_gap } else { v.panel_gap })));
         let Some(link) = self.window_link.as_mut() else { return };
+        if link.injected_before {
+            link.gap = gap.map(|(id, gap)| (id, gap, Instant::now()));
+        }
         link.frame(ctx);
         let messages = link.take_messages();
         if !messages.is_empty() {
@@ -283,6 +370,80 @@ impl PdfCraftApp {
             self.receive(ctx, message);
         }
         self.dropped_outside(ctx);
+        self.drag_over_windows(ctx);
+    }
+
+    /// The pages this window is dragging, when the drag came from one of its page grids.
+    fn dragged_pages(&self, ctx: &egui::Context) -> Option<std::sync::Arc<ListDrag<usize>>> {
+        craft::ui::runtime::drag::active::<ListDrag<usize>>(ctx).filter(|pages| {
+            self.views.iter().any(|v| {
+                pages.list == crate::canvas::organize::pages_panel_grid_id(v) || pages.list == crate::canvas::organize::organize_grid_id(v)
+            })
+        })
+    }
+
+    /// Where a drag held outside this window is on the screen (physical pixels).
+    fn held_outside(ctx: &egui::Context) -> Option<egui::Pos2> {
+        let (down, pos) = ctx.input(|i| (i.pointer.primary_down(), i.pointer.latest_pos()));
+        pos.filter(|p| down && !ctx.viewport_rect().contains(*p)).and_then(|p| screen_point(ctx, p))
+    }
+
+    /// Tells the window under a drag of pages held outside this one where the pointer is, so it can mark the gap.
+    fn drag_over_windows(&mut self, ctx: &egui::Context) {
+        let count = self.dragged_pages(ctx).map(|pages| pages.keys.len());
+        let at = Self::held_outside(ctx);
+        let Some(link) = self.window_link.as_mut() else { return };
+        let target = match (count, at) {
+            (Some(pages), Some(at)) => {
+                link.window_at(at).map(|pid| (pid, Hover { from: link.pid, x: at.x.round(), y: at.y.round(), pages }))
+            }
+            _ => None,
+        };
+        link.send_hover(target);
+    }
+
+    /// Before egui reads the frame's input: another window's drag of pages over this one shows as files hovering at the
+    /// pointer, so the page thumbnails mark the gap the pages would go in, as for a drag within the window.
+    pub(crate) fn show_drag_from_other_window(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        let inner = ctx.input(|i| i.viewport().inner_rect);
+        let ppp = ctx.pixels_per_point();
+        let Some(link) = self.window_link.as_mut() else { return };
+        link.injected_before = link.injected;
+        // A real drag of files from the desktop comes first.
+        let hover = link.hover().filter(|_| raw.hovered_files.is_empty() && raw.dropped_files.is_empty());
+        match (hover, inner) {
+            (Some(hover), Some(inner)) => {
+                let at = egui::pos2(hover.x / ppp, hover.y / ppp) - inner.min.to_vec2();
+                let name = if hover.pages == 1 { "page.pdf".to_owned() } else { format!("{} pages.pdf", hover.pages) };
+                raw.hovered_files = vec![egui::HoveredFile { path: Some(PathBuf::from(name)), mime: "application/pdf".into() }];
+                raw.events.push(egui::Event::PointerMoved(at));
+                link.injected = true;
+            }
+            _ => {
+                if link.injected {
+                    raw.events.push(egui::Event::PointerGone);
+                }
+                link.injected = false;
+            }
+        }
+    }
+
+    /// At the end of the frame: past this window's edge a drag of pages copies them (to the window there, or a new one)
+    /// and a tab moves, so the pointer says so rather than "can't drop here".
+    pub(crate) fn window_link_cursor(&self, ctx: &egui::Context) {
+        use craft::behavior::{Cursor, CursorIcon, CursorPriority};
+        if self.window_link.is_none() || Self::held_outside(ctx).is_none() {
+            return;
+        }
+        let icon = if self.dragged_pages(ctx).is_some() {
+            CursorIcon::Copy
+        } else if craft::ui::runtime::drag::active::<ListDrag<StripTab>>(ctx).is_some() {
+            CursorIcon::Grabbing
+        } else {
+            return;
+        };
+        // Above the drag's own cursor, which has no target outside the window.
+        craft::ui::runtime::cursor::request(ctx, Cursor::System(icon), CursorPriority::Hidden);
     }
 
     /// A tab or pages let go outside the window, this frame.
@@ -296,7 +457,7 @@ impl PdfCraftApp {
                     self.tab_out(ctx, *key, screen);
                 }
             }
-        } else if let Some(pages) = craft::ui::runtime::drag::active::<ListDrag<usize>>(ctx) {
+        } else if let Some(pages) = self.dragged_pages(ctx) {
             let from = self.views.iter().position(|v| {
                 pages.list == crate::canvas::organize::pages_panel_grid_id(v) || pages.list == crate::canvas::organize::organize_grid_id(v)
             });
@@ -395,7 +556,12 @@ impl PdfCraftApp {
                     return;
                 };
                 let before = self.session.get(id).map_or(0, |d| d.info.pages.len());
-                let at = (self.views[i].current() + 1).min(before);
+                // At the gap the thumbnails marked under the drag; let go anywhere else, after the page showing.
+                let marked = self.window_link.as_mut().and_then(|link| link.gap.take());
+                let at = match marked {
+                    Some((doc, Some(gap), when)) if doc == id && when.elapsed() < GAP_KEPT => gap.min(before),
+                    _ => (self.views[i].current() + 1).min(before),
+                };
                 let edit = pdfcraft_engine::Edit::InsertPagesFrom {
                     name: name.clone(),
                     bytes: Arc::new(bytes),
@@ -469,6 +635,18 @@ mod tests {
         assert_eq!(window_at(&dir, 11, egui::pos2(500.0, 400.0)), Some(10), "never the window the drag came from");
         write_record(&dir, 10, None);
         assert_eq!(window_at(&dir, 1, egui::pos2(100.0, 100.0)), None, "a minimized window takes nothing");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_drag_over_a_window_reaches_it_only_while_the_dragging_window_lives() {
+        let dir = folder("hover");
+        let hover = Hover { from: 20, x: 500.0, y: 400.0, pages: 2 };
+        write_whole(&dir.join("21.hover"), serde_json::to_string(&hover).unwrap().as_bytes()).unwrap();
+        assert_eq!(read_hover(&dir, 21), None, "no record of the dragging window: it is gone");
+        write_record(&dir, 20, Some("0 0 800 600 100"));
+        assert_eq!(read_hover(&dir, 21), Some(hover));
+        assert_eq!(read_hover(&dir, 22), None, "only the window under the pointer is told");
         let _ = std::fs::remove_dir_all(dir);
     }
 

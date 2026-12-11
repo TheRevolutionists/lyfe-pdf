@@ -62,7 +62,12 @@ fn window_body(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     let organize = app.active_ids().is_some_and(|(index, id)| {
         app.session.get(id).is_some_and(|doc| doc.allows_assembly()) && app.views.get(index).is_some_and(|view| view.organize)
     });
-    let veil = DropVeil::new(tl!("Drop to open the files"));
+    // Pages dragged from another window go in after the page showing when let go off the page thumbnails.
+    #[cfg(not(target_arch = "wasm32"))]
+    let from_window = app.window_link.as_ref().is_some_and(|link| link.showing_drag());
+    #[cfg(target_arch = "wasm32")]
+    let from_window = false;
+    let veil = DropVeil::new(if from_window { tl!("Drop to add the pages after this page") } else { tl!("Drop to open the files") });
     let veil = if organize { veil.positional() } else { veil };
     let _ = veil.show_with_files(ui, |ui, files| {
         if let Some(files) = files {

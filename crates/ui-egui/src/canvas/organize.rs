@@ -240,6 +240,7 @@ pub(super) fn organize_grid(view: &mut DocView, doc: &pdfcraft_engine::Document,
         view.selected = shown;
     }
     view.middle_scrolling = out.auto_scrolling;
+    view.grid_file_gap = if editable { out.file_gap } else { None };
 
     // The menu is open from the request until a row runs or it is dismissed.
     // PLAN: assumed the open anchor needs a remembered slot; egui's temp data keyed by the grid stands in for it.
